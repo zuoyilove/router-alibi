@@ -36,11 +36,17 @@ def main() -> int:
     os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
     with open(OUT, "wb") as f:
         f.write(data)
+    # Read the file back and prove the bytes on disk are exactly the bytes
+    # the gate approved: a silent short write must fail loudly, not ship.
+    with open(OUT, "rb") as f:
+        on_disk = f.read()
+    assert on_disk == data, "round-trip mismatch: file on disk differs"
     digest = hashlib.md5(data).hexdigest()
     print(f"characters: {chars}")
     print(f"bytes: {len(data)}")
     print(f"md5: {digest}")
     print(f"wrote: {OUT}")
+    print("round-trip: OK")
     return 0
 
 
